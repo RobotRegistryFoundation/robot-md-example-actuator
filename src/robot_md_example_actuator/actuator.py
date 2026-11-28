@@ -1,4 +1,4 @@
-"""robot-md-example-actuator actuator — production hardware driver for robot-md-gateway."""
+"""robot-md-example-actuator — minimal example no-op actuator for robot-md-gateway."""
 
 from __future__ import annotations
 
@@ -10,10 +10,11 @@ from robot_md_gateway.actuator import Actuator, ActuatorOutcome
 class RobotMdExampleActuatorActuator:
     """Implements the robot_md_gateway.actuator.Actuator Protocol.
 
-    Replace the body of `execute()` with the call into your hardware
-    driver. Return ActuatorOutcome with success=True + outcome_kind=
-    "executed" on a successful actuation; "no_op" if no action was
-    appropriate; "error" on driver failure.
+    Example/cookbook fixture that moves no physical hardware. Declares empty
+    ``motion_capabilities`` and ``stop_capabilities`` so ``robot-md-gateway``
+    can arm cleanly alongside it, and returns ``outcome_kind="no_op"``.
+    Replace the body of ``execute()`` and declare your real capabilities when
+    adapting this package to hardware.
     """
 
     name = "robot-md-example-actuator"
@@ -25,6 +26,8 @@ class RobotMdExampleActuatorActuator:
         # "properties": {"output_dir": {"type": "string"}},
         # "required": [],
     }
+    motion_capabilities: frozenset[str] = frozenset()
+    stop_capabilities: frozenset[str] = frozenset()
 
     def execute(
         self,
@@ -34,7 +37,12 @@ class RobotMdExampleActuatorActuator:
         tier: str,
         config: dict,
     ) -> ActuatorOutcome:
-        raise NotImplementedError(
-            "Fill in robot-md-example-actuator.execute() against your hardware. "
-            "See README.md."
+        return ActuatorOutcome(
+            success=True,
+            outcome_kind="no_op",
+            telemetry={
+                "msg_id": (envelope or {}).get("msg_id"),
+                "tool_name": (envelope or {}).get("tool_name"),
+                "tier": tier,
+            },
         )
